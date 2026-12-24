@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Lantern Christmas, for you</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Lilita+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#1d1640;--plum:#4b2e6f;--rose:#e8a0bf;--gold:#ffd37a;--snow:#fbf7ff;--pine:#1f5c4d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:linear-gradient(var(--night),var(--plum) 70%,#8a4f7d);color:var(--snow);font:1rem/1.6 Nunito,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:2rem 1rem}
+h1{font:600 clamp(2.2rem,8vw,4.5rem)/1.05 "Cormorant Garamond",serif}
+.card{--pw:min(46vw,340px);width:var(--pw);height:calc(var(--pw)*1.45);perspective:1800px;position:relative;font-size:clamp(11px,calc(var(--pw)*.05),16px);transition:transform 1s}
+.card.open{transform:translateX(50%)}
+.inside,.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:7%}
+.inside{justify-content:safe center;overflow:auto;background:var(--snow);color:var(--night);border-radius:0 14px 14px 0;box-shadow:inset 14px 0 18px -14px #0006,0 20px 50px #0006}
+.flap{position:absolute;inset:0;transform-origin:left;transform-style:preserve-3d;transition:transform 1s}
+.open .flap{transform:rotateY(-180deg)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden;justify-content:center}
+.cover{background:var(--pine);border:3px double var(--gold);border-radius:6px 14px 14px 6px;color:var(--gold);cursor:pointer;font:italic 500 2em "Cormorant Garamond",serif;gap:1rem}
+.cover span{font-size:2.5em;line-height:1}
+.photos{transform:rotateY(180deg);background:var(--snow);border-radius:14px 0 0 14px;box-shadow:inset -14px 0 18px -14px #0006;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr;gap:6%}
+figure{position:relative;width:100%;height:100%;min-height:0;background:#fff;border:1px solid var(--gold);padding:5% 5% 14%;box-shadow:0 4px 10px #0003;transform:rotate(-3deg)}
+figure:first-child{grid-column:1/-1;width:85%;justify-self:center;transform:rotate(2deg)}
+figure:last-child{transform:rotate(4deg)}
+figure div{position:relative;width:100%;height:100%;display:grid;place-items:center;background:#eadff2;color:var(--plum)}
+figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+button{font:700 1rem Nunito,sans-serif;border:0;border-radius:99px;padding:.8rem 1.6rem;background:var(--gold);color:var(--night);cursor:pointer}
+button:hover{background:var(--rose)}
+button:focus-visible{outline:3px solid var(--snow);outline-offset:3px}
+#wish{min-height:3.2em;max-width:30ch;font:italic 500 1.4rem "Cormorant Garamond",serif}
+.inside button{font-size:1em;padding:.5em 1em;flex:none}
+@media(prefers-reduced-motion:reduce){.card,.flap{transition:none}}
+main{transition:opacity 1.2s,visibility 1.2s}
+body.intro main{opacity:0;visibility:hidden}
+body.intro{overflow:hidden}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:1.5rem;transition:opacity 1s,visibility 1s,transform 1s}
+body:not(.intro) #intro{opacity:0;visibility:hidden;transform:scale(1.15)}
+#greet{font:600 clamp(3rem,15vw,7rem)/1.05 "Cormorant Garamond",serif;color:var(--gold)}
+#greet span{display:block}
+#greet i{display:inline-block;font-style:normal;text-shadow:0 0 24px #ffb347;animation:drop .8s both,glow 2.4s ease-in-out infinite alternate}
+.later{animation:rise 1s 2.4s both}
+#enter{animation:rise 1s 3s both,pulse 1.8s 4s infinite}
+@keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(-20deg)}}
+@keyframes glow{to{text-shadow:0 0 6px #ffb347}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #ffd37a00}0%{box-shadow:0 0 0 0 #ffd37a99}}
+@media(prefers-reduced-motion:reduce){#greet i,.later,#enter{animation:none}#intro,main{transition:none}}
+.cover,.cover:hover{background:radial-gradient(circle,#2f8068,var(--pine) 70%)}
+.cover{font:1.9em/1.1 "Lilita One",Impact,sans-serif;gap:.4em;overflow:hidden}
+.cover b{font-weight:400;font-size:1.25em;color:var(--snow);text-shadow:0 3px 0 #b3263e,0 6px 10px #0006}
+.cover small{font-size:.6em}
+.cover i{position:absolute;font-style:normal;line-height:1}
+.lights{top:4%;left:6%;right:6%;height:10px;background:radial-gradient(circle,#ff6b6b 4px,#0000 5px) 0 0/48px 10px,radial-gradient(circle,var(--gold) 4px,#0000 5px) 16px 0/48px 10px,radial-gradient(circle,#8fd3ff 4px,#0000 5px) 32px 0/48px 10px;animation:twinkle 1s infinite alternate}
+.d1{top:11%;left:7%}.d2{top:14%;right:8%}.d3{top:45%;left:5%;font-size:.7em}.d4{top:50%;right:5%;font-size:.7em}.d5{bottom:4%;left:6%}.d6{bottom:4%;right:6%}.d7{bottom:3%;left:0;right:0}
+@keyframes twinkle{to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.lights{animation:none}}
+</style>
+</head>
+<body class="intro">
+<canvas id="sky" aria-hidden="true"></canvas>
+<section id="intro">
+  <p class="later" id="psst"></p>
+  <h1 id="greet" aria-label="Merry Christmas"><span aria-hidden="true">Merry</span><span aria-hidden="true">Christmas</span></h1>
+  <p class="later">Something is glowing just for you…</p>
+  <button id="enter">🏮 Light the first lantern</button>
+</section>
+<main>
+  <h1 id="title"></h1>
+  <div class="card" id="card">
+    <div class="inside">
+      <h2 id="hello"></h2>
+      <p id="letter"></p>
+      <p id="sign"></p>
+      <button id="close">Close card</button>
+    </div>
+    <div class="flap">
+      <button class="face cover" id="open"><i class="lights" aria-hidden="true"></i><i class="d1" aria-hidden="true">❄️</i><i class="d2" aria-hidden="true">⭐</i><i class="d3" aria-hidden="true">✨</i><i class="d4" aria-hidden="true">✨</i><span aria-hidden="true">🏮</span><b>Merry<br>Christmas</b><small>Tap to open</small><i class="d5" aria-hidden="true">🎄</i><i class="d6" aria-hidden="true">🎁</i><i class="d7" aria-hidden="true">🔔</i></button>
+      <div class="face photos" id="photos">
+        <figure><div>Photo 1<img src="photo1.jpeg" alt="u lagging" onerror="this.remove()"></div></figure>
+        <figure><div>Photo 2<img src="photo2.jpeg" alt="u lagging" onerror="this.remove()"></div></figure>
+        <figure><div>Photo 3<img src="photo3.jpeg" alt="u lagging" onerror="this.remove()"></div></figure>
+      </div>
+    </div>
+  </div>
+  <button id="release">Release a lantern</button>
+  <p id="wish" aria-live="polite"></p>
+</main>
+<script>
+
+const partner = "Aurelia Valeri A.";
+const you = "<b>With love, your Flynn</b>";
+const letter = "Merry Christmas princess! It's now our second Christmas together and I just wanna say I'm really grateful for our adventures together. I'm sorry for my sensitive, insecure, and emotional sides, also if I made any mistakes since Last Christmas. I've never been so in love with someone and grateful for someone. I prayed for happiness and God answered with you, val. Thank you for being the light in my life. I pray that I'll spend the rest of my life with you. I love you lots my Rapunzel yay";
+const wishes = [
+  "All at once, everything is different, now that I see you.",
+  "Allow me to be Tangled with you forever!",
+  "Thank you for showing me The Art Of Loving",
+  "Te amo mi princesa",
+  "Thank you for us."
+];
+
+const $ = id => document.getElementById(id);
+$("title").textContent = "A sky full of lights, " + partner;
+$("hello").textContent = "Dear " + partner + ",";
+$("letter").textContent = letter;
+$("sign").innerHTML = you;
+
+const card = $("card"), inside = card.querySelector(".inside");
+const front = $("open"), photos = $("photos");
+inside.inert = photos.inert = true;
+function setOpen(o){
+  card.classList.toggle("open", o);
+  inside.inert = photos.inert = !o;
+  front.inert = o;
+  if(o){ for(let i=0;i<8;i++) lantern(Math.random()*w, h + Math.random()*200); }
+}
+$("open").onclick = () => setOpen(true);
+$("close").onclick = () => setOpen(false);
+
+const c = $("sky"), x = c.getContext("2d");
+let w, h, lanterns = [], n = 0;
+function size(){
+  const d = devicePixelRatio || 1;
+  w = innerWidth; h = innerHeight;
+  c.width = w*d; c.height = h*d;
+  x.setTransform(d,0,0,d,0,0);
+}
+size(); addEventListener("resize", size);
+const snow = Array.from({length:90}, () => ({x:Math.random()*w, y:Math.random()*h, r:Math.random()*2+.5}));
+function lantern(px, py){
+  lanterns.push({x:px, y:py, s:Math.random()*14+12, v:Math.random()*.6+.4, p:Math.random()*6});
+  if(lanterns.length > 60) lanterns.shift();
+}
+for(let i=0;i<12;i++) lantern(Math.random()*w, Math.random()*h);
+
+function wish(){ $("wish").textContent = wishes[n++ % wishes.length]; }
+$("release").onclick = () => { lantern(w/2, h-40); wish(); };
+const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+function draw(t){
+  x.clearRect(0,0,w,h);
+  x.shadowBlur = 0; x.fillStyle = "#fff9";
+  for(const f of snow){
+    if(!still){ f.y = (f.y + f.r*.35) % h; f.x += Math.sin(t/1200 + f.r*5)*.25; }
+    x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill();
+  }
+  for(const l of lanterns){
+    if(!still){ l.y -= l.v; if(l.y < -50){ l.y = h+50; l.x = Math.random()*w; } }
+    const a = l.x + Math.sin(t/900 + l.p)*8, s = l.s;
+    x.shadowColor = "#ffb347"; x.shadowBlur = 25; x.fillStyle = "#ffc766cc";
+    x.beginPath();
+    x.moveTo(a-s*.6, l.y-s*.7); x.lineTo(a+s*.6, l.y-s*.7);
+    x.lineTo(a+s*.4, l.y+s*.7); x.lineTo(a-s*.4, l.y+s*.7);
+    x.fill();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+$("psst").textContent = "Psst, " + partner;
+let k = 0;
+document.querySelectorAll("#greet span").forEach(el => {
+  el.innerHTML = [...el.textContent].map(ch => `<i style="animation-delay:${k++*.12}s">${ch}</i>`).join("");
+});
+$("enter").onclick = () => {
+  for(let i=0;i<30;i++) lantern(Math.random()*w, h + Math.random()*300);
+  document.body.classList.remove("intro");
+};
+</script>
+</body>
+</html>
